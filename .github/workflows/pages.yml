@@ -14,3 +14,8 @@ jobs:
         with: { path: site }
       - id: go
         uses: actions/deploy-pages@v4
+      - name: Is the server reachable from here?
+        run: |
+          api=$(jq -r .api site/config.json)
+          if [ -z "$api" ]; then echo "No server address is set."; exit 0; fi
+          for path in api/ping api/me; do curl -s -m 15 -w " [%{http_code}]\n" "$api/$path" || echo "no answer"; done
